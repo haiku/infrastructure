@@ -1,0 +1,92 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: anubis-policy
+data:
+  botPolicy.yaml: |
+    bots:
+      - import: (data)/meta/default-config.yaml
+      - name: cloudflare-workers
+        headers_regex:
+          CF-Worker: .*
+        action: DENY
+      - name: well-known
+        path_regex: ^/.well-known/.*$
+        action: ALLOW
+      - name: favicon
+        path_regex: ^/favicon.ico$
+        action: ALLOW
+      - name: robots-txt
+        path_regex: ^/robots.txt$
+        action: ALLOW
+      - name: generic-browser
+        user_agent_regex: Mozilla|Opera
+        action: WEIGH
+        weight:
+          adjust: 10
+      - name: aggressive-asns-without-functional-abuse-contact
+        action: WEIGH
+        asns:
+          match:
+            - 13335 # Cloudflare
+            - 136907 # Huawei Cloud
+            - 45102 # Alibaba Cloud
+        weight:
+          adjust: 10
+      - import: (data)/clients/small-internet-browsers/*.yaml
+    #geoip:
+    #  asn:
+    #    path: /var/lib/GeoIP/GeoLite2-ASN.mmdb
+    #  country:
+    #    path: /var/lib/GeoIP/GeoLite2-Country.mmdb
+    dnsbl: false
+    honeypot:
+      enabled: true
+      ## See https://anubis.techaro.lol/docs/admin/honeypot/overview#implementation-notes for more information
+      implementation: naive
+      #ip_log_file: ./var/honeypot.addrs
+    status_codes:
+      CHALLENGE: 200
+      DENY: 200
+    store:
+      backend: memory
+      parameters: {}
+    thresholds:
+      # By default Anubis ships with the following thresholds:
+      - name: minimal-suspicion # This client is likely fine, its soul is lighter than a feather
+        expression: weight <= 0 # a feather weighs zero units
+        action: ALLOW # Allow the traffic through
+      - name: mild-suspicion
+        expression:
+          all:
+            - weight > 0
+            - weight < 10
+        action: CHALLENGE
+        challenge:
+          algorithm: metarefresh
+          difficulty: 1
+      - name: moderate-suspicion
+        expression:
+          all:
+            - weight >= 10
+            - weight < 20
+        action: CHALLENGE
+        challenge:
+          algorithm: fast
+          difficulty: 2
+      - name: mild-proof-of-work
+        expression:
+          all:
+            - weight >= 20
+            - weight < 30
+        action: CHALLENGE
+        challenge:
+          algorithm: fast
+          difficulty: 4
+      # For clients that are browser like and have gained many points from custom rules
+      - name: extreme-suspicion
+        expression: weight >= 30
+        action: CHALLENGE
+        challenge:
+          algorithm: fast
+          difficulty: 6

@@ -45,8 +45,6 @@ spec:
           env:
             - name: "BIND"
               value: ":6969"
-            - name: "DIFFICULTY"
-              value: "8"
             - name: "METRICS_BIND"
               value: ":9090"
             - name: "SERVE_ROBOTS_TXT"
@@ -57,6 +55,14 @@ spec:
               value: "false"
             - name: "OG_EXPIRY_TIME"
               value: "24h"
+            - name: "REDIRECT_DOMAINS"
+              value: "haiku-os.org,*.haiku-os.org"
+            - name: "POLICY_FNAME"
+              value: "/data/cfg/botPolicy.yaml"
+          volumeMounts:
+            - name: anubis-policy
+              mountPath: /data/cfg
+              readOnly: true
           resources:
             limits:
               cpu: 1024m
@@ -78,6 +84,9 @@ spec:
         - name: trac-data
           persistentVolumeClaim:
             claimName: trac-data-pvc
+        - name: anubis-policy
+          configMap:
+            name: anubis-policy
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
