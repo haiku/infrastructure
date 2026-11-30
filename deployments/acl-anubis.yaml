@@ -19,20 +19,6 @@ data:
       - name: robots-txt
         path_regex: ^/robots.txt$
         action: ALLOW
-      - name: generic-browser
-        user_agent_regex: Mozilla|Opera
-        action: WEIGH
-        weight:
-          adjust: 10
-      - name: aggressive-asns-without-functional-abuse-contact
-        action: WEIGH
-        asns:
-          match:
-            - 13335 # Cloudflare
-            - 136907 # Huawei Cloud
-            - 45102 # Alibaba Cloud
-        weight:
-          adjust: 10
       - import: (data)/clients/small-internet-browsers/*.yaml
     #geoip:
     #  asn:
