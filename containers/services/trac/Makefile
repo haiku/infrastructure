@@ -1,4 +1,4 @@
-VERSION = 1.6.1.11-python
+VERSION = 1.6.1.12-python
 REGISTRY = ghcr.io/haiku
 ENGINE = podman
 default:
