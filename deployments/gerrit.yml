@@ -23,10 +23,10 @@ spec:
         resources:
           limits:
             cpu: 2048m
-            memory: 2800Mi
+            memory: 2500Mi
           requests:
             cpu: 250m
-            memory: 2200Mi
+            memory: 2500Mi
         volumeMounts:
         - name: gerrit-data
           mountPath: /var/gerrit/review_site
@@ -38,7 +38,7 @@ spec:
           - name: GITWEB_TYPE
             value: cgit
           - name: JAVA_HEAPLIMIT
-            value: "768m"
+            value: "1536m"
           - name: SMTP_SERVER
             value: "smtp"
           - name: SMTP_SERVER_PORT
