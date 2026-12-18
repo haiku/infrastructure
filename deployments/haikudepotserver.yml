@@ -219,7 +219,7 @@ spec:
               # Some tables' data is transient and so in a recovery situation does not need to be
               # recovered. To save on backup overhead these tables are skipped.
               - name: PG_EXCLUDE_TABLE_DATA_TABLES
-                value: "job.job*data,job.job_state,job.job_specification,job.job,datastore.*,websession.*"
+                value: "job2.job,job2.job_assignment,job2.job_data,job2.job_tag,datastore.*,websession.*"
               volumeMounts:
               - name: rclone-config
                 mountPath: /root/.config
