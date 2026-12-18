@@ -4,7 +4,21 @@
 
 Haiku leverages keycloak installed at https://sso.haiku-os.org for authentication.
 
-We prefer OAuth2 because it's awesome
+## Backup
+
+The backup is operated by a K8S `CronJob` Resource that runs a container with a backup-management `bash` script in it.
+
+To run the backup manually;
+
+```
+haiku-kubectl create job --from=cronjob/keycloak-pgbackup "keycloak-pgbackup-adhoc-$(date +"%Y%m%d%H%M%S")" -n default
+```
+
+Now observe the running of the script;
+
+```
+haiku-kubectl logs job/keycloak-pgbackup-adhoc-19800101010101 -f
+```
 
 ## Attaching new authentication clients
 

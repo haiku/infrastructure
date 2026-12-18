@@ -72,6 +72,53 @@ spec:
   - name: keycloak-ssl
     port: 8443
 ---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: keycloak-pgbackup
+spec:
+  schedule: "30 0 * * 1,4"
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: pgbackup
+              image: ghcr.io/haiku/pgbackup:3.1.0
+              args: ["backup", "keycloak_production"]
+              env:
+                - name: REMOTE_PREFIX
+                  value: haiku-backups
+                - name: REMOTE_MAX_AGE
+                  value: 15d
+                - name: PG_HOSTNAME
+                  value: postgres
+                - name: PG_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-admin
+                      key: username
+                - name: PG_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-admin
+                      key: password
+              volumeMounts:
+                - name: rclone-config
+                  mountPath: /root/.config
+          volumes:
+            - name: rclone-config
+              secret:
+                secretName: s3-backup
+                items:
+                  - key: rclone.conf
+                    path: rclone/rclone.conf
+                  - key: twosecret
+                    path: twosecret
+---
 # web frontend for sso access
 apiVersion: networking.k8s.io/v1
 kind: Ingress
