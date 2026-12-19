@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
       - name: keycloak
-        image: ghcr.io/haiku/keycloak:26.4.7-1
+        image: ghcr.io/haiku/keycloak:26.8.3-development
         args: ["start", "--optimized"]
         env:
         # This will remove the use of native base64 decode which is prone to

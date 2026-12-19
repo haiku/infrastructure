@@ -4,6 +4,19 @@
 
 Haiku leverages keycloak installed at https://sso.haiku-os.org for authentication.
 
+## Container development and version upgrade
+
+See the [container documentation](/containers/services/keycloak/README.md) for details on how to build a new version of KeyCloak and release it.
+
+## Establish Java version
+
+The KeyCloak server runs on Java. To find out which Java version is being used;
+
+```
+haiku-kubectl get pods
+haiku-kubectl exec pods/keycloak-aaaaaaaaaa-bbbbb -- java --version
+```
+
 ## Backup
 
 The backup is operated by a K8S `CronJob` Resource that runs a container with a backup-management `bash` script in it.
@@ -14,7 +27,7 @@ To run the backup manually;
 haiku-kubectl create job --from=cronjob/keycloak-pgbackup "keycloak-pgbackup-adhoc-$(date +"%Y%m%d%H%M%S")" -n default
 ```
 
-Now observe the running of the script;
+Now observe the running of the script swapping in the name of the job just created (the date will change);
 
 ```
 haiku-kubectl logs job/keycloak-pgbackup-adhoc-19800101010101 -f

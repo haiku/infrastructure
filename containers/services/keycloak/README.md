@@ -62,6 +62,35 @@ Logout `podman` from the Container Registry;
 podman logout ghcr.io
 ```
 
+## Deploy
 
+Locally, update the file `deployments/sso.yml` to set the container version for;
 
+```
+...
+      containers:
+      - name: keycloak
+        image: ghcr.io/haiku/keycloak:111.222.333-development
+...        
+```
 
+Scale the deployment down with;
+
+```
+haiku-kubectl scale deployment/keycloak --replicas 0
+```
+
+[Backup](docs/service/sso.md#backup) the KeyCloak database and check the backup ran successfully.
+
+Now deploy the SSO K8S manifests to start the new container and perform the upgrade at the same time.
+
+```
+haiku-kubectl apply -f deployments/sso.yml
+```
+
+Don't forget to push your changes to the `sso.yml` file or the changes will be reverted next time somebody apply-s. Once the changes are applied, the service will start. You can get a list of Pods and then observe the start logs with the following commands noting that you'll need to use the correct Pod name.
+
+```
+haiku-kubectl get pods
+haiku-kubectl logs pods/keycloak-aaaaaaaaaa-bbbbb -f
+```
