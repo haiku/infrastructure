@@ -14,5 +14,9 @@ test:
 clean:
 	podman stop keycloak-test
 	podman rm keycloak-test
+
+# There is a GitHub Action which is used to build and push the image once the changes
+# to the version are merged. For this reason, it's probably not necessary to manually
+# trigger this push.
 push:
 	podman push ${REGISTRY}/keycloak:${VERSION}

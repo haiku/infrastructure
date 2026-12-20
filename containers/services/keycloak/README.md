@@ -48,6 +48,8 @@ In the open browser, visit `https://sso.haiku-os.org`. You are expecting to see 
 
 ### Push image
 
+**NOTE**; There is a GitHub Action which will perform the `push` on merge. 
+
 You'll need to make a GitHub classic access token in the UI. Allow `write:packages`. Authenticate `podman` for the GitHub Container Registry.
 
 ```
