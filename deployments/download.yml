@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: download
-        image: ghcr.io/haiku/download:20260412-1
+        image: ghcr.io/haiku/download:20261222
         env:
         - name: CONFIG_PATH
           value: "/secrets/config.toml"
